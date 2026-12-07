@@ -2,17 +2,17 @@
 
 *Credit goes to the AFNI team, this is a wrapper to simplify alignment of nifti-images*
 
-Easily align 3d nifti volumes to a template using afni tools with one line. The only benefit to using this script is lazyness, so that you can align one or more files with a single line and not have any extreneous outputs. Works for nifty and mgz image types. Outputs nifti. Default template expects a T1 and uses an ACPC SS'd brain as the target (see below or code for details). You can easily replace it for any other template such as a non-SS'd brain, a "native" space head for longitudinal alignment, PET and T2/FLAIR types too, just use the NMI flag for aligning different modalities. Additional files such as masks can be transformed at the same time using either linear or nearest resampling. At least one image should be selected for reslicing. 
+Easily align 3d nifti volumes to a template using afni tools with one line. The only benefit to using this script is lazyness, so that you can align one or more files with a single line and not have any extreneous outputs. Works for nifti and other AFNI readable image types (convert mgz files to nifti first). Outputs nifti. Default template expects a T1 and uses AFNI's SS'd MNI152 2009c brain as the target (see below or code for details). You can easily replace it for any other template such as a non-SS'd brain, a "native" space head for longitudinal alignment, PET and T2/FLAIR types too, just use the NMI flag for aligning different modalities. Additional files such as masks can be transformed at the same time using either linear or nearest resampling. At least one image should be selected for reslicing. 
 
 Can be used as a coregistration tool for rigid-body alignments using a non-rigid best fit.
 
 Requires working AFNI tools installation. 
 
 What exactly does it do?
-* Reset origin to center of image
+* Move the input brain's center of mass to the center of the template (all images get the same shift)
 * Find a spatial transformation to tlrc space
 * Convert that matrix to rigid-only parameters that best fit the warp
-* Use the matrix to reslice as many images as you input
+* Use the matrix to reslice as many images as you input onto the template grid
 
 
    ***********************
@@ -41,15 +41,15 @@ What exactly does it do?
                                       Default template is SS'd
                                       Not recommended to use a template with neck and jaw.
                                       Using FS aparc+aseg works okay when template is also aparc+aseg. 
-          --template    <path>      Template to align to (optional)
-                                      Default template is skullstripped TT_N27_brainmask.nii
+      -t, --template    <path>      Template to align to (optional)
+                                      Default template is AFNI's skullstripped MNI152_2009_template.nii.gz
                                       Either SS your input or use SS'd vol
                                       SS alignment is much more accurate/reliable.
       -n, --nearest     <path>      Reslice img with NN
       -l, --linear      <path>      Reslice img with trilinear
           --keepmat                 Keep the afni transformation matrix
           --prefix      <str>       Prefix for output (default: 'a_')
-          --nmi                     NMI cost funct. Default is lpc, good for T1w
+          --nmi                     NMI cost funct. Default is 3dWarpDrive least squares, good for T1w
                                       Good for PET alignment
                                     AFNI offers many good cost functions, just edit the
                                       script if you want to use a different one
@@ -69,7 +69,7 @@ What exactly does it do?
 
     > '-i nu.nii' Use nu.nii to find the transformation.  
     > '-l nu.nii' reslice nu.nii using linear interp  
-    > '-n aparc+aseg.nii' reslice aparc+aseg.nii using linear interp  
+    > '-n aparc+aseg.nii' reslice aparc+aseg.nii using nearest neighbor interp  
     > '--keepmat' keep the transformation matrix  
     > '--skullstrip' Skullstrip nu.nii before warping. Required if using T1 with skull.  
     
@@ -83,7 +83,7 @@ What exactly does it do?
     > '-i brainmask.nii' Use brainmask.nii to find the transformation.  
     > '-l nu.nii' reslice nu with linear interp  
     > '-l registered_PET.nii' reslice a PET image that has already been registered to the T1.  
-    > '-n aparc+aseg.nii' reslice aparc+aseg.nii mask using linear interp  
+    > '-n aparc+aseg.nii' reslice aparc+aseg.nii mask using nearest neighbor interp  
     > '--prefix aligned_' Rather than the default "a_" prefix, use "aligned_"  
     
     **Output:**
